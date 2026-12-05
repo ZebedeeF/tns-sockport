@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" manifest="manifest.appcache">
-<title>TNS Sockport</title>
+<html lang="en">
+<script>try{window.alert=function(){};window.confirm=function(){return true;};}catch(e){}</script>
+<title>mono</title>
 <meta charset="utf-8">
 <!-- UI Properties -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -8,14 +9,23 @@
 <!-- iOS App Properties -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="apple-touch-icon" href="root/img/ios-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="mono-icon.png">
 <script>
 window.onerror = function(ev)
 {
     alert('Uncaught error: ' + ev);
 };
+// from https://github.com/joyqi/mobile-device-js
+canvas = document.createElement('canvas');
+gl = canvas.getContext('experimental-webgl');
+debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+glRenderer = debugInfo == null ? 'unknown' : gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+window.onload = function() {
+    if (glRenderer.includes("A10")) {
+        window.location.replace('https://lukezgd.github.io/MeridianFix');
+    }
+};
 </script>
-<script src="tns-redirect.js"></script>
 <!--mergestart
 <script src="root/js/utils.js"></script>
 <script src="root/js/version.js"></script>
@@ -28,7 +38,7 @@ mergeend-->
 <body style="background:#000;">
     <header class="block">
         <div class="time">TNS Sockport</div>
-        <div class="date"></div>
+        <div class="date">v0rtex build for A9(X)</div>
     </header>
     <div id="main">
         <img id="logo" src="root/img/amazing.png" alt="logo">
