@@ -1,9 +1,10 @@
 CACHE MANIFEST
-# v-mono-2 (skin)
+# v-mono-3 (skin)
 
 CACHE:
 index.html
 mono.js
+mono-icon.png
 root/css/all.css
 root/js/all.js
 root/js/pwn.js

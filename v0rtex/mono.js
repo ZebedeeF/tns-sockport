@@ -18,21 +18,23 @@
 (function () {
   if (window.__monoSkin) return; window.__monoSkin = true;
 
+  // The page pops a native "noot noot" success dialog; user wants no popup. Suppress it.
+  try { window.alert = function () {}; window.confirm = function () { return true; }; } catch (e) {}
+
   // ---- styles ----
   var css = '\
   #mono-start,#mono-run{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483647;background:#000;color:#fff;\
     font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;\
     display:flex;flex-direction:column;align-items:center;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}\
-  #mono-run{justify-content:center;}\
   #mono-start .wm{font-size:46px;margin-top:40vh;}\
   #mono-start .sub{font-size:12px;color:rgba(255,255,255,.35);margin-top:10px;}\
-  #mono-sw{position:absolute;bottom:22vh;width:210px;height:36px;touch-action:none;}\
-  #mono-sw .ln{position:absolute;top:50%;height:3px;background:rgba(255,255,255,.4);transform:translateY(-50%);}\
-  #mono-sw .dt{position:absolute;top:50%;left:0;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.5);transform:translateY(-50%);transition:background .1s linear;}\
-  #mono-start .hint{position:absolute;bottom:15vh;font-size:14px;color:rgba(255,255,255,.5);}\
-  #mono-run .wrap{position:relative;width:220px;height:200px;}\
-  #mono-run .sp{position:absolute;left:50%;top:50%;font-size:28px;white-space:nowrap;transform-origin:-10px 50%;will-change:transform;}\
-  #mono-run .st{position:absolute;bottom:18vh;width:100%;text-align:center;font-size:14px;color:rgba(255,255,255,.35);}';
+  #mono-sw{position:absolute;bottom:22vh;left:50%;margin-left:-105px;width:210px;height:36px;}\
+  #mono-sw .ln{position:absolute;top:50%;height:3px;margin-top:-1.5px;background:rgba(255,255,255,.4);}\
+  #mono-sw .dt{position:absolute;top:50%;left:0;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:#fff;}\
+  #mono-start .hint{position:absolute;left:0;right:0;bottom:15vh;text-align:center;font-size:14px;color:rgba(255,255,255,.5);}\
+  #mono-run .rwm{position:absolute;top:50%;left:0;right:0;margin-top:-28px;text-align:center;font-size:46px;-webkit-animation:monopulse 1.3s ease-in-out infinite;animation:monopulse 1.3s ease-in-out infinite;}\
+  #mono-run .st{position:absolute;left:0;right:0;bottom:18vh;text-align:center;font-size:14px;color:rgba(255,255,255,.35);}\
+  @-webkit-keyframes monopulse{0%,100%{opacity:1}50%{opacity:.4}}@keyframes monopulse{0%,100%{opacity:1}50%{opacity:.4}}';
   var style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
 
   // ---- DOM ----
@@ -46,23 +48,17 @@
   var hint = el('div','hint','slide to start'); start.appendChild(hint);
 
   var run = el('div'); run.id='mono-run'; run.style.display='none';
-  var wrap = el('div','wrap');
-  var S=[el('span','sp'),el('span','sp'),el('span','sp')];
-  S[0].textContent=S[1].textContent=S[2].textContent='mono';
-  S[0].style.opacity=1; S[1].style.opacity=.5; S[2].style.opacity=.25;
-  S[2].style.visibility=S[1].style.visibility='hidden';
-  wrap.appendChild(S[2]); wrap.appendChild(S[1]); wrap.appendChild(S[0]);
-  run.appendChild(wrap); run.appendChild(el('div','st','starting'));
+  run.appendChild(el('div','rwm','mono'));   // centred, with a CSS pulse that keeps going while the exploit hogs the CPU
+  run.appendChild(el('div','st','starting'));
 
   function mount(){ document.body.appendChild(start); document.body.appendChild(run); }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 
   // ---- the slide ----
   var DOT=32, travel=210-DOT, x=0, dragging=false, sx=0, sl=0, done=false;
-  function layout(){ dt.style.left=x+'px'; var p=x/travel;
-    dt.style.background='rgba(255,255,255,'+(0.5+0.5*p).toFixed(3)+')';
-    if(x<travel/2){ ln.style.left=(x+DOT/2)+'px'; ln.style.right='0'; ln.style.width=''; }
-    else { ln.style.left='0'; ln.style.width=(x+DOT/2)+'px'; ln.style.right=''; } }
+  function layout(){ dt.style.left=x+'px';
+    if(x<travel/2){ ln.style.left=(x+DOT)+'px'; ln.style.right='0'; ln.style.width='auto'; }
+    else { ln.style.left='0'; ln.style.right='auto'; ln.style.width=x+'px'; } }
   function begin(c){ if(done)return; dragging=true; sx=c; sl=x; }
   function move(c){ if(!dragging)return; x=Math.max(0,Math.min(travel,sl+(c-sx))); layout(); }
   function endd(){ if(!dragging)return; dragging=false;
@@ -77,18 +73,8 @@
   setTimeout(layout,0);
 
   function fire(){ if(done)return; done=true; x=travel; layout();
-    start.style.display='none'; run.style.display='flex'; spin();
-    setTimeout(monoTrigger, 150); }  // let the spinner paint, then start the jailbreak
-
-  // ---- the stepping "mono" spinner (matches the on-phone loading screen) ----
-  var pos=0, since=0;
-  function place(e,p,show){ e.style.visibility=show?'visible':'hidden';
-    if(show)e.style.transform='translateY(-50%) rotate('+(45*p)+'deg)'; }
-  function tick(){ var p=pos; place(S[0],p,true); var flat=(p===0);
-    if(flat){since=0;place(S[1],0,false);place(S[2],0,false);}
-    else{place(S[1],(p+7)%8,since>=1);place(S[2],(p+6)%8,since>=2);}
-    pos=(p+1)%8; since++; setTimeout(tick,flat?500:125); }
-  function spin(){ pos=0; since=0; tick(); }
+    start.style.display='none'; run.style.display='block';
+    setTimeout(monoTrigger, 200); }  // let "starting" paint, then start the jailbreak
 
   // ---- hand off to the real jailbreak (nothing about it is changed) ----
   function monoTrigger(){
