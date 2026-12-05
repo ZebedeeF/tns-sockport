@@ -3,6 +3,8 @@ CACHE MANIFEST
 
 CACHE:
 index.html
+a9.html
+mono.js
 root/css/all.css
 root/js/all.js
 root/js/pwn.js
