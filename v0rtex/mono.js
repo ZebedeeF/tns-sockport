@@ -20,7 +20,7 @@
 
   // ---- styles ----
   var css = '\
-  #mono-start,#mono-run{position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;\
+  #mono-start,#mono-run{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483647;background:#000;color:#fff;\
     font-family:-apple-system,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:300;\
     display:flex;flex-direction:column;align-items:center;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}\
   #mono-run{justify-content:center;}\
