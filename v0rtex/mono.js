@@ -34,6 +34,10 @@
   #mono-start .hint{position:absolute;left:0;right:0;bottom:15vh;text-align:center;font-size:14px;color:rgba(255,255,255,.5);}\
   #mono-run .rwm{position:absolute;top:50%;left:0;right:0;margin-top:-28px;text-align:center;font-size:46px;-webkit-animation:monopulse 1.3s ease-in-out infinite;animation:monopulse 1.3s ease-in-out infinite;}\
   #mono-run .st{position:absolute;left:0;right:0;bottom:18vh;text-align:center;font-size:14px;color:rgba(255,255,255,.35);}\
+  #mono-start .install{position:absolute;left:0;right:0;bottom:6vh;text-align:center;font-size:13px;color:rgba(255,255,255,.3);padding:10px 0;}\
+  #mono-start .install:active{color:rgba(255,255,255,.65);}\
+  #mono-start .manual{position:absolute;left:7%;right:7%;bottom:2.5vh;text-align:center;font-size:11px;line-height:1.5;color:rgba(255,255,255,.3);display:none;}\
+  #mono-start .manual b{color:rgba(255,255,255,.5);font-weight:400;}\
   @-webkit-keyframes monopulse{0%,100%{opacity:1}50%{opacity:.4}}@keyframes monopulse{0%,100%{opacity:1}50%{opacity:.4}}';
   var style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
 
@@ -46,6 +50,10 @@
   var ln = el('div','ln'), dt = el('div','dt'); sw.appendChild(ln); sw.appendChild(dt);
   start.appendChild(sw);
   var hint = el('div','hint','slide to start'); start.appendChild(hint);
+
+  // ---- install mono (option 1): hand the repo to Cydia after the jailbreak ----
+  var install = el('div','install','install mono'); start.appendChild(install);
+  var manual = el('div','manual','already jailbroken? in cydia: <b>sources &rsaquo; edit &rsaquo; add</b><br>https://zebedeef.github.io/mono-repo/'); start.appendChild(manual);
 
   var run = el('div'); run.id='mono-run'; run.style.display='none';
   run.appendChild(el('div','rwm','mono'));   // centred, with a CSS pulse that keeps going while the exploit hogs the CPU
@@ -71,6 +79,22 @@
   window.addEventListener('mousemove',function(e){move(e.clientX);});
   window.addEventListener('mouseup',endd);
   setTimeout(layout,0);
+
+  // ---- install mono: open Cydia on the Mono repo (works once jailbroken) ----
+  var REPO='https://zebedeef.github.io/mono-repo/';
+  var CYDIA='cydia://url/https://cydia.saurik.com/api/share#?source='+REPO;
+  var tapping=false;
+  function doInstall(){
+    if(tapping)return; tapping=true; setTimeout(function(){tapping=false;},2500);
+    manual.style.display='none';
+    var t=Date.now();
+    try { window.location.href=CYDIA; } catch(e){}
+    // If Cydia opens, this page backgrounds. If we're still here ~1.8s later the link
+    // did not take (no Cydia yet, or the share service is down) -> show the manual steps.
+    setTimeout(function(){ var h=document.hidden||document.webkitHidden; if(!h && Date.now()-t>=1700) manual.style.display='block'; },1800);
+  }
+  install.addEventListener('click',doInstall);
+  install.addEventListener('touchend',function(e){ e.preventDefault(); doInstall(); },{passive:false});
 
   function fire(){ if(done)return; done=true; x=travel; layout();
     start.style.display='none'; run.style.display='block';
